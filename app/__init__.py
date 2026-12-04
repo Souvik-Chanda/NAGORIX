@@ -3,7 +3,8 @@ from config import Config
 
 from .extensions import db, login_manager, csrf
 from .routes.main import main_bp
-
+from .models import User
+from .routes.auth import auth_bp
 
 def create_app():
 
@@ -11,12 +12,17 @@ def create_app():
 
     app.config.from_object(Config)
 
-    # Initialise extensions
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
 
-    # Register routes
-    app.register_blueprint(main_bp)
+    login_manager.login_view = "auth.login"
 
+    @login_manager.user_loader
+    def load_user(user_id):
+        return db.session.get(User, int(user_id))
+
+    app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp, url_prefix="/auth")
+   
     return app
