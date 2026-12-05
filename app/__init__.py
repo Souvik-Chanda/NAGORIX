@@ -3,7 +3,7 @@ from config import Config
 
 from .extensions import db, login_manager, csrf
 from .routes.main import main_bp
-from .models import User
+from .models import User, Complaint
 from .routes.auth import auth_bp
 
 def create_app():

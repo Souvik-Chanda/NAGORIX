@@ -1,6 +1,12 @@
-from flask import Blueprint
 from flask_login import login_required, current_user
 from flask_wtf.csrf import generate_csrf
+from flask import (
+    Blueprint, request, redirect, url_for,
+    flash, render_template
+)
+from app.extensions import db
+from app.models import Complaint
+import secrets
 
 main_bp = Blueprint("main", __name__)
 
@@ -31,3 +37,56 @@ def home():
             <button type="submit">Logout</button>
         </form>
     """
+
+@main_bp.route("/complaints/new", methods=["GET", "POST"])
+@login_required
+def submit_complaint():
+
+    if request.method == "POST":
+
+        title = request.form.get("title", "").strip()
+        description = request.form.get("description", "").strip()
+        location = request.form.get("location", "").strip()
+
+        # Basic validation
+        if not title or not description or not location:
+            flash("Please fill in all required fields.", "error")
+            return redirect(url_for("main.submit_complaint"))
+
+        # Generate a unique tracking code
+        tracking_code = "NAG-" + secrets.token_hex(4).upper()
+
+        complaint = Complaint(
+            tracking_code=tracking_code,
+            title=title,
+            description=description,
+            location=location,
+            user_id=current_user.id
+        )
+
+        db.session.add(complaint)
+        db.session.commit()
+
+        flash(
+            f"Complaint submitted successfully! Your tracking ID is {tracking_code}",
+            "success"
+        )
+
+        return redirect(url_for("main.my_complaints"))
+
+    return render_template("submit_complaint.html")
+
+@main_bp.route("/my-complaints")
+@login_required
+def my_complaints():
+
+    complaints = Complaint.query.filter_by(
+        user_id=current_user.id
+    ).order_by(
+        Complaint.created_at.desc()
+    ).all()
+
+    return render_template(
+        "my_complaints.html",
+        complaints=complaints
+    )
