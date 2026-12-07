@@ -36,7 +36,49 @@
                 <strong>Status:</strong>
                 {{ complaint.status }}
             </p>
+            
+            <hr>
 
+            <h4>Complaint History</h4>
+
+        {% if complaint.history %}
+
+            {% for record in complaint.history %}
+
+            <p>
+                <strong>Status:</strong>
+                {{ record.new_status }}
+            </p>
+
+            {% if record.old_status %}
+                <p>
+                    <strong>Previous Status:</strong>
+                    {{ record.old_status }}
+                </p>
+            {% endif %}
+
+            {% if record.note %}
+                <p>
+                    <strong>Note:</strong>
+                    {{ record.note }}
+                </p>
+            {% endif %}
+
+            <p>
+                <strong>Date:</strong>
+                {{ record.created_at.strftime('%d-%m-%Y %I:%M %p') }}
+            </p>
+
+            <hr>
+
+          {% endfor %}
+
+    {% else %}
+
+         <p>No history available yet.</p>
+
+    {% endif %}
+        
         {% endfor %}
 
     {% else %}

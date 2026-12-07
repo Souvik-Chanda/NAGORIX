@@ -5,7 +5,7 @@ from flask import (
     flash, render_template
 )
 from app.extensions import db
-from app.models import Complaint
+from app.models import Complaint, ComplaintHistory
 import secrets
 
 main_bp = Blueprint("main", __name__)
@@ -63,8 +63,22 @@ def submit_complaint():
             location=location,
             user_id=current_user.id
         )
-
+        # Save the complaint first
         db.session.add(complaint)
+        db.session.flush()
+
+        # Create the first history record
+        history = ComplaintHistory(
+            complaint=complaint,
+            old_status=None,
+            new_status=complaint.status,
+            note="Complaint registered successfully.",
+            changed_by=current_user.id
+        )
+
+        db.session.add(history)
+
+        # Save both records
         db.session.commit()
 
         flash(
@@ -73,6 +87,9 @@ def submit_complaint():
         )
 
         return redirect(url_for("main.my_complaints"))
+      
+
+       
 
     return render_template("submit_complaint.html")
 

@@ -3,8 +3,10 @@ from config import Config
 
 from .extensions import db, login_manager, csrf
 from .routes.main import main_bp
-from .models import User, Complaint
+from .models import User, Complaint, ComplaintHistory
 from .routes.auth import auth_bp
+from .routes.admin import admin_bp
+from .routes.staff import staff_bp
 
 def create_app():
 
@@ -24,5 +26,6 @@ def create_app():
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
-   
+    app.register_blueprint(admin_bp)
+    app.register_blueprint(staff_bp)
     return app

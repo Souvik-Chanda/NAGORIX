@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard | NAGORIX</title>
+</head>
+<body>
+
+    <h1>Welcome to NAGORIX Staff Dashboard</h1>
+
+    <h3>Let's Grow Together. Every Voice Matters.</h3>
+
+    <hr>
+
+    <h2>Hello, Staff Member!</h2>
+
+    <p>You are logged in as a Staff Member.</p>
+
+    <h3>Staff Controls</h3>
+
+    <ul>
+        <li>View Assigned Complaints</li>
+        <li>Update Complaint Status</li>
+        <li>Add Progress Notes</li>
+        <li>View Complaint History</li>
+    </ul>
+
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+       <input type="hidden" name="csrf_token"
+             value="{{ csrf_token() }}">
+
+       <button type="submit">Logout</button>
+    </form>
+
+</body>
+</html>

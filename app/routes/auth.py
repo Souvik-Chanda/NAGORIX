@@ -109,11 +109,19 @@ def login():
                 flash("Your account is inactive.", "danger")
                 return redirect(url_for("auth.login"))
 
+            
             login_user(user)
 
             flash("Login successful! Welcome to Nagorix.", "success")
 
-            return redirect(url_for("main.home"))
+            if user.role == "admin":
+                return redirect(url_for("admin.dashboard"))
+
+            elif user.role == "staff":
+                return redirect(url_for("staff.dashboard"))
+
+            else:
+                return redirect(url_for("main.home"))
 
         flash("Invalid email or password.", "danger")
 

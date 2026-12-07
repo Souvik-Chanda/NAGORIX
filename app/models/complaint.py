@@ -59,5 +59,14 @@ class Complaint(db.Model):
         backref=db.backref("complaints", lazy=True)
     )
 
+    history = db.relationship(
+        "ComplaintHistory",
+        back_populates="complaint",
+        cascade="all, delete-orphan",
+        order_by="ComplaintHistory.created_at"
+    )
+
     def __repr__(self):
         return f"<Complaint {self.tracking_code}>"
+
+   

@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | NAGORIX</title>
+</head>
+
+<body>
+
+    <h1>Welcome to NAGORIX Admin Dashboard</h1>
+
+    <h3>Let's Grow Together. Every Voice Matters.</h3>
+
+    <hr>
+
+    <h2>Hello, Administrator!</h2>
+
+    <p>You are logged in as an Admin.</p>
+
+    <h3>Admin Controls</h3>
+
+    <ul>
+        <li>View All Complaints</li>
+        <li>Manage Citizens</li>
+        <li>Manage Staff</li>
+        <li>Monitor Complaint Progress</li>
+    </ul>
+
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+       <input type="hidden" name="csrf_token"
+             value="{{ csrf_token() }}">
+
+       <button type="submit">Logout</button>
+    </form>
+
+</body>
+</html>
