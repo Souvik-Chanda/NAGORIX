@@ -20,12 +20,19 @@
     <p>You are logged in as an Admin.</p>
 
     <h3>Admin Controls</h3>
-
+    
     <ul>
-        <li>View All Complaints</li>
-        <li>Manage Citizens</li>
-        <li>Manage Staff</li>
-        <li>Monitor Complaint Progress</li>
+        <li>
+            <a href="{{ url_for('admin.all_complaints') }}">
+                View All Complaints
+            </a>
+        </li>
+    
+        <li>Manage Citizens (Coming Soon)</li>
+    
+        <li>Manage Staff (Coming Soon)</li>
+    
+        <li>Monitor Complaint Progress (Coming Soon)</li>
     </ul>
 
     <form method="POST" action="{{ url_for('auth.logout') }}">

@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaint Details | NAGORIX</title>
+</head>
+
+<body>
+
+    <h1>NAGORIX - Complaint Details</h1>
+
+    <p>Let's Grow Together. Every Voice Matters.</p>
+
+    <hr>
+
+    <h2>Complaint Information</h2>
+
+    <p><strong>Tracking Code:</strong> {{ complaint.tracking_code }}</p>
+    <p><strong>Title:</strong> {{ complaint.title }}</p>
+    <p><strong>Description:</strong> {{ complaint.description }}</p>
+    <p><strong>Category:</strong> {{ complaint.category }}</p>
+    <p><strong>Location:</strong> {{ complaint.location }}</p>
+    <p><strong>Status:</strong> {{ complaint.status }}</p>
+    <p><strong>Submitted On:</strong> {{ complaint.created_at.strftime('%d-%m-%Y %I:%M %p') }}</p>
+
+    <hr>
+
+    <h2>Citizen Information</h2>
+
+    <p><strong>Name:</strong> {{ complaint.user.full_name }}</p>
+    <p><strong>Email:</strong> {{ complaint.user.email }}</p>
+
+    <hr>
+
+    <h2>Complaint History</h2>
+
+    {% if complaint.history %}
+
+        <table border="1" cellpadding="10" cellspacing="0">
+
+            <thead>
+                <tr>
+                    <th>Previous Status</th>
+                    <th>New Status</th>
+                    <th>Note</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for entry in complaint.history %}
+
+                    <tr>
+                        <td>{{ entry.old_status or "N/A" }}</td>
+                        <td>{{ entry.new_status }}</td>
+                        <td>{{ entry.note or "No note" }}</td>
+                        <td>{{ entry.created_at.strftime('%d-%m-%Y %I:%M %p') }}</td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    {% else %}
+
+        <p>No history available for this complaint.</p>
+
+    {% endif %}
+
+    <hr>
+
+    <a href="{{ url_for('admin.all_complaints') }}">
+        Back to All Complaints
+    </a>
+
+</body>
+</html>

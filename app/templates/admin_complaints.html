@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Complaints | NAGORIX</title>
+</head>
+
+<body>
+
+    <h1>NAGORIX - All Complaints</h1>
+
+    <p>Let's Grow Together. Every Voice Matters.</p>
+
+    <hr>
+
+    <h2>Registered Complaints</h2>
+
+    <p>
+        <a href="{{ url_for('admin.dashboard') }}">
+            Back to Admin Dashboard
+        </a>
+    </p>
+
+    {% if complaints %}
+
+    <table border="1" cellpadding="10" cellspacing="0">
+
+        <thead>
+            <tr>
+                <th>Tracking Code</th>
+                <th>Title</th>
+                <th>Citizen</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Submitted On</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for complaint in complaints %}
+
+            <tr>
+                <td>
+                  <a href="{{ url_for('admin.complaint_details', complaint_id=complaint.id) }}">
+                    {{ complaint.tracking_code }}
+                  </a>
+                </td>
+                <td>{{ complaint.title }}</td>
+                <td>{{ complaint.user.full_name }}</td>
+                <td>{{ complaint.category }}</td>
+                <td>{{ complaint.location }}</td>
+                <td>{{ complaint.status }}</td>
+                <td>{{ complaint.created_at.strftime('%d-%m-%Y') }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+        <p>No complaints have been submitted yet.</p>
+
+    {% endif %}
+
+</body>
+</html>

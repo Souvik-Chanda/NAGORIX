@@ -1,5 +1,5 @@
 from flask_login import login_required, current_user
-from flask_wtf.csrf import generate_csrf
+
 from flask import (
     Blueprint, request, redirect, url_for,
     flash, render_template
@@ -11,32 +11,22 @@ import secrets
 main_bp = Blueprint("main", __name__)
 
 
+
+
 @main_bp.route("/")
 @login_required
 def home():
-    return f"""
-        <h1>Welcome to NAGORIX!</h1>
 
-        <h3>Smart Civic Issue Reporting Platform</h3>
+    if current_user.role == "admin":
+        return redirect(url_for("admin.dashboard"))
 
-        <h2>Let's Grow Together.</h2>
-        <h3>Every Voice Matters.</h3>
+    elif current_user.role == "staff":
+        return redirect(url_for("staff.dashboard"))
 
-        <hr>
+    elif current_user.role == "citizen":
+        return render_template("citizen_dashboard.html")
 
-        <h2>Hello, {current_user.full_name}!</h2>
-
-        <p>You are successfully logged in.</p>
-
-        <form action="/auth/logout" method="POST">
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="{generate_csrf()}"
-            >
-            <button type="submit">Logout</button>
-        </form>
-    """
+    return "Invalid user role!", 403
 
 @main_bp.route("/complaints/new", methods=["GET", "POST"])
 @login_required
