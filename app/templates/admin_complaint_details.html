@@ -32,9 +32,59 @@
     <p><strong>Name:</strong> {{ complaint.user.full_name }}</p>
     <p><strong>Email:</strong> {{ complaint.user.email }}</p>
 
-    <hr>
+    
+<hr>
 
-    <h2>Complaint History</h2>
+<h2>Staff Assignment</h2>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <p class="{{ category }}">{{ message }}</p>
+    {% endfor %}
+{% endwith %}
+
+{% if complaint.assigned_staff %}
+    <p>
+        <strong>Currently Assigned To:</strong>
+        {{ complaint.assigned_staff.full_name }}
+    </p>
+{% else %}
+    <p>This complaint has not been assigned yet.</p>
+{% endif %}
+
+<form method="POST"
+      action="{{ url_for('admin.assign_complaint',
+                         complaint_id=complaint.id) }}">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <label for="staff_id">Select Staff Member:</label>
+
+    <select name="staff_id" id="staff_id" required>
+
+        <option value="">-- Select Staff --</option>
+
+        {% for staff in staff_members %}
+            <option value="{{ staff.id }}"
+                {% if complaint.assigned_to == staff.id %}
+                    selected
+                {% endif %}>
+                {{ staff.full_name }}
+            </option>
+        {% endfor %}
+
+    </select>
+
+    <button type="submit">Assign Complaint</button>
+
+</form>
+
+<hr>
+
+<h2>Complaint History</h2>
+
 
     {% if complaint.history %}
 

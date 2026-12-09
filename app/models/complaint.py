@@ -53,10 +53,22 @@ class Complaint(db.Model):
         db.ForeignKey("users.id"),
         nullable=False
     )
+    assigned_to = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=True
+    )
 
     user = db.relationship(
         "User",
+        foreign_keys=[user_id],
         backref=db.backref("complaints", lazy=True)
+    )
+
+    assigned_staff = db.relationship(
+        "User",
+        foreign_keys=[assigned_to],
+        backref="assigned_complaints"
     )
 
     history = db.relationship(

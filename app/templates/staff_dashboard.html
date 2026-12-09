@@ -14,24 +14,129 @@
 
     <hr>
 
-    <h2>Hello, Staff Member!</h2>
+    <h2>Hello, {{ current_user.full_name }}!</h2>
 
     <p>You are logged in as a Staff Member.</p>
 
-    <h3>Staff Controls</h3>
+    <hr>
 
-    <ul>
-        <li>View Assigned Complaints</li>
-        <li>Update Complaint Status</li>
-        <li>Add Progress Notes</li>
-        <li>View Complaint History</li>
-    </ul>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <h2>My Assigned Complaints</h2>
+
+    {% if complaints %}
+
+        {% for complaint in complaints %}
+
+            <hr>
+
+            <h3>{{ complaint.title }}</h3>
+
+            <p>
+                <strong>Tracking Code:</strong>
+                {{ complaint.tracking_code }}
+            </p>
+
+            <p>
+                <strong>Description:</strong>
+                {{ complaint.description }}
+            </p>
+
+            <p>
+                <strong>Category:</strong>
+                {{ complaint.category }}
+            </p>
+
+            <p>
+                <strong>Location:</strong>
+                {{ complaint.location }}
+            </p>
+
+            <p>
+                <strong>Current Status:</strong>
+                {{ complaint.status }}
+            </p>
+
+            <p>
+                <strong>Submitted On:</strong>
+                {{ complaint.created_at.strftime('%d-%m-%Y') }}
+            </p>
+
+            <h3>Update Complaint Status</h3>
+
+            {% if complaint.status != "Resolved" %}
+
+                <form method="POST"
+                      action="{{ url_for('staff.update_status', complaint_id=complaint.id) }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <label for="status-{{ complaint.id }}">
+                        Select New Status:
+                    </label>
+
+                    <select name="status"
+                            id="status-{{ complaint.id }}"
+                            required>
+
+                        <option value="">-- Select Status --</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+
+                    </select>
+
+                    <br><br>
+
+                    <label for="note-{{ complaint.id }}">
+                        Progress Note:
+                    </label>
+
+                    <br>
+
+                    <textarea name="note"
+                              id="note-{{ complaint.id }}"
+                              rows="3"
+                              cols="40"
+                              placeholder="Enter progress details..."></textarea>
+
+                    <br><br>
+
+                    <button type="submit">
+                        Update Status
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <p>This complaint has been resolved.</p>
+
+            {% endif %}
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>You currently have no assigned complaints.</p>
+
+    {% endif %}
+
+    <hr>
 
     <form method="POST" action="{{ url_for('auth.logout') }}">
-       <input type="hidden" name="csrf_token"
-             value="{{ csrf_token() }}">
 
-       <button type="submit">Logout</button>
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit">Logout</button>
+
     </form>
 
 </body>
