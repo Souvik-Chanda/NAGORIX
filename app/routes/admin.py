@@ -18,6 +18,7 @@ from app.models.user import User
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 
+
 @admin_bp.route("/dashboard")
 @login_required
 def dashboard():
@@ -25,9 +26,33 @@ def dashboard():
     if current_user.role != "admin":
         return "Access Denied: Admins only!", 403
 
-    return render_template("admin_dashboard.html")
+    total_complaints = Complaint.query.count()
 
+    submitted_complaints = Complaint.query.filter_by(
+        status="Submitted"
+    ).count()
 
+    in_progress_complaints = Complaint.query.filter_by(
+        status="In Progress"
+    ).count()
+
+    resolved_complaints = Complaint.query.filter_by(
+        status="Resolved"
+    ).count()
+
+    total_staff = User.query.filter_by(
+        role="staff",
+        is_active=True
+    ).count()
+
+    return render_template(
+        "admin_dashboard.html",
+        total_complaints=total_complaints,
+        submitted_complaints=submitted_complaints,
+        in_progress_complaints=in_progress_complaints,
+        resolved_complaints=resolved_complaints,
+        total_staff=total_staff
+    )
 @admin_bp.route("/complaints")
 @login_required
 def all_complaints():
