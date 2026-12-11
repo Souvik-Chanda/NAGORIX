@@ -1,49 +1,146 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Citizen Dashboard | NAGORIX</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- NAGORIX Custom CSS -->
+    <style>
+        body {
+            background-color: #F4F7FB;
+        }
+
+        .brand-title {
+            color: #173B67;
+        }
+
+        .brand-accent {
+            color: #16A6A1;
+        }
+
+        .btn-brand {
+            background-color: #173B67;
+            color: white;
+            border: none;
+        }
+
+        .btn-brand:hover {
+            background-color: #16A6A1;
+            color: white;
+        }
+    </style>
+
 </head>
+
 
 <body>
 
-    <h1>Welcome to NAGORIX!</h1>
+    <div class="container py-4">
 
-    <h3>Smart Civic Issue Reporting Platform</h3>
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
 
-    <h2>Let's Grow Together. Every Voice Matters.</h2>
+            <div>
+                <h1 class="fw-bold brand-title mb-1">NAGORIX</h1>
+                <p class="brand-accent mb-0">
+                    Let's Grow Together. Every Voice Matters.
+                </p>
+            </div>
 
-    <hr>
+            <!-- Logout -->
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-danger">
+                    Logout
+                </button>
+            </form>
 
-    <h2>Hello, {{ current_user.full_name }}!</h2>
+        </div>
 
-    <p>Welcome to your Citizen Dashboard.</p>
+        <hr>
 
-    <h3>What would you like to do?</h3>
+        <!-- Welcome Section -->
+        <div class="mb-4">
+            <h2 class="fw-bold">
+                Hello, {{ current_user.full_name }}!
+            </h2>
 
-    <ul>
-        <li>
-            <a href="{{ url_for('main.submit_complaint') }}">
-                Submit a Complaint
-            </a>
-        </li>
+            <p class="text-muted">
+                Welcome to your Citizen Dashboard.
+                How can we help improve your community today?
+            </p>
+        </div>
 
-        <li>
-            <a href="{{ url_for('main.my_complaints') }}">
-                View My Complaints
-            </a>
-        </li>
-    </ul>
+        <!-- Dashboard Actions -->
+        <h4 class="fw-semibold mb-3">What would you like to do?</h4>
 
-    <hr>
+        <div class="row g-4">
 
-    <form method="POST" action="{{ url_for('auth.logout') }}">
-        <input type="hidden" name="csrf_token"
-               value="{{ csrf_token() }}">
-        <button type="submit">Logout</button>
-    </form>
+            <!-- Submit Complaint Card -->
+            <div class="col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-4">
+
+                        <h5 class="card-title fw-bold brand-title">
+                            Submit a Complaint
+                        </h5>
+
+                        <p class="card-text text-muted">
+                            Report a civic issue in your area and bring
+                            it to the attention of the responsible team.
+                        </p>
+
+                        <a href="{{ url_for('main.submit_complaint') }}"
+                           class="btn btn-brand">
+                            Submit Complaint
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- View Complaints Card -->
+            <div class="col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-4">
+
+                        <h5 class="card-title fw-bold brand-title">
+                            View My Complaints
+                        </h5>
+
+                        <p class="card-text text-muted">
+                            Track the status of your submitted complaints
+                            and review their progress.
+                        </p>
+
+                        <a href="{{ url_for('main.my_complaints') }}"
+                           class="btn btn-brand">
+                            View Complaints
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center text-muted mt-5">
+            <small>
+                NAGORIX | Smart Civic Issue Reporting Platform
+            </small>
+        </div>
+
+    </div>
 
 </body>
-</html>

@@ -7,7 +7,7 @@ from flask import (
     flash,
     request
 )
-
+from sqlalchemy import or_
 from flask_login import login_required, current_user
 
 from app.extensions import db
@@ -53,6 +53,7 @@ def dashboard():
         resolved_complaints=resolved_complaints,
         total_staff=total_staff
     )
+
 @admin_bp.route("/complaints")
 @login_required
 def all_complaints():
@@ -60,14 +61,70 @@ def all_complaints():
     if current_user.role != "admin":
         return "Access Denied: Admins only!", 403
 
-    complaints = Complaint.query.order_by(
+    # Available complaint categories
+    categories = [
+        "Sanitation and Garbage",
+        "Road Maintenance",
+        "Electricity and Street Lights",
+        "Water Supply",
+        "Drainage and Sewage",
+        "Public Infrastructure",
+        "Other"
+    ]
+
+    # Available complaint statuses
+    statuses = [
+        "Submitted",
+        "In Progress",
+        "Resolved"
+    ]
+
+    # Read search and filter values from URL
+    search_query = request.args.get("q", "").strip()
+    selected_status = request.args.get("status", "").strip()
+    selected_category = request.args.get("category", "").strip()
+
+    # Start with all complaints
+    query = Complaint.query
+
+    # Search by title or tracking code
+    if search_query:
+        search_term = f"%{search_query}%"
+
+        query = query.filter(
+            or_(
+                Complaint.title.ilike(search_term),
+                Complaint.tracking_code.ilike(search_term)
+            )
+        )
+
+    # Filter by status
+    if selected_status in statuses:
+        query = query.filter_by(status=selected_status)
+    else:
+        selected_status = ""
+
+    # Filter by category
+    if selected_category in categories:
+        query = query.filter_by(category=selected_category)
+    else:
+        selected_category = ""
+
+    # Display newest complaints first
+    complaints = query.order_by(
         Complaint.created_at.desc()
     ).all()
 
     return render_template(
         "admin_complaints.html",
-        complaints=complaints
+        complaints=complaints,
+        categories=categories,
+        statuses=statuses,
+        search_query=search_query,
+        selected_status=selected_status,
+        selected_category=selected_category
     )
+
 
 
 @admin_bp.route("/complaints/<int:complaint_id>")

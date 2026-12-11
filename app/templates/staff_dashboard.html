@@ -4,140 +4,287 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Staff Dashboard | NAGORIX</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- NAGORIX Custom CSS -->
+    <style>
+        body {
+            background-color: #F4F7FB;
+        }
+
+        .brand-title {
+            color: #173B67;
+        }
+
+        .brand-accent {
+            color: #16A6A1;
+        }
+
+        .btn-brand {
+            background-color: #173B67;
+            color: white;
+            border: none;
+        }
+
+        .btn-brand:hover {
+            background-color: #16A6A1;
+            color: white;
+        }
+    </style>
+
 </head>
 <body>
 
-    <h1>Welcome to NAGORIX Staff Dashboard</h1>
+    <div class="container py-4">
 
-    <h3>Let's Grow Together. Every Voice Matters.</h3>
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
 
-    <hr>
+            <div>
+                <h1 class="fw-bold brand-title mb-1">NAGORIX</h1>
 
-    <h2>Hello, {{ current_user.full_name }}!</h2>
+                <p class="brand-accent mb-0">
+                    Let's Grow Together. Every Voice Matters.
+                </p>
+            </div>
 
-    <p>You are logged in as a Staff Member.</p>
+            <!-- Logout -->
+            <form method="POST" action="{{ url_for('auth.logout') }}">
 
-    <hr>
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
+                <button type="submit" class="btn btn-outline-danger">
+                    Logout
+                </button>
 
-    <h2>My Assigned Complaints</h2>
+            </form>
 
-    {% if complaints %}
+        </div>
 
-        {% for complaint in complaints %}
+        <hr>
 
-            <hr>
+        <!-- Welcome Section -->
+        <div class="mb-4">
 
-            <h3>{{ complaint.title }}</h3>
+            <h2 class="fw-bold">
+                Hello, {{ current_user.full_name }}!
+            </h2>
 
-            <p>
-                <strong>Tracking Code:</strong>
-                {{ complaint.tracking_code }}
+            <p class="text-muted">
+                You are logged in as a Staff Member.
+                Manage your assigned complaints below.
             </p>
 
-            <p>
-                <strong>Description:</strong>
-                {{ complaint.description }}
-            </p>
+        </div>
 
-            <p>
-                <strong>Category:</strong>
-                {{ complaint.category }}
-            </p>
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
 
-            <p>
-                <strong>Location:</strong>
-                {{ complaint.location }}
-            </p>
+            {% for category, message in messages %}
 
-            <p>
-                <strong>Current Status:</strong>
-                {{ complaint.status }}
-            </p>
+                <div class="alert alert-{{ category }} alert-dismissible fade show"
+                     role="alert">
 
-            <p>
-                <strong>Submitted On:</strong>
-                {{ complaint.created_at.strftime('%d-%m-%Y') }}
-            </p>
+                    {{ message }}
 
-            <h3>Update Complaint Status</h3>
-
-            {% if complaint.status != "Resolved" %}
-
-                <form method="POST"
-                      action="{{ url_for('staff.update_status', complaint_id=complaint.id) }}">
-
-                    <input type="hidden"
-                           name="csrf_token"
-                           value="{{ csrf_token() }}">
-
-                    <label for="status-{{ complaint.id }}">
-                        Select New Status:
-                    </label>
-
-                    <select name="status"
-                            id="status-{{ complaint.id }}"
-                            required>
-
-                        <option value="">-- Select Status --</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Resolved">Resolved</option>
-
-                    </select>
-
-                    <br><br>
-
-                    <label for="note-{{ complaint.id }}">
-                        Progress Note:
-                    </label>
-
-                    <br>
-
-                    <textarea name="note"
-                              id="note-{{ complaint.id }}"
-                              rows="3"
-                              cols="40"
-                              placeholder="Enter progress details..."></textarea>
-
-                    <br><br>
-
-                    <button type="submit">
-                        Update Status
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
                     </button>
 
-                </form>
+                </div>
 
-            {% else %}
+            {% endfor %}
 
-                <p>This complaint has been resolved.</p>
+        {% endwith %}
 
-            {% endif %}
+        <!-- Assigned Complaints -->
+        <h3 class="fw-bold brand-title mb-4">
+            My Assigned Complaints
+        </h3>
 
-        {% endfor %}
+        {% if complaints %}
 
-    {% else %}
+            {% for complaint in complaints %}
 
-        <p>You currently have no assigned complaints.</p>
+                <!-- Complaint Card -->
+                <div class="card border-0 shadow-sm mb-4">
 
-    {% endif %}
+                    <div class="card-body p-4">
 
-    <hr>
+                        <h4 class="fw-bold brand-title mb-3">
+                            {{ complaint.title }}
+                        </h4>
 
-    <form method="POST" action="{{ url_for('auth.logout') }}">
+                        <p>
+                            <strong>Tracking Code:</strong>
+                            <span class="text-primary">
+                                {{ complaint.tracking_code }}
+                            </span>
+                        </p>
 
-        <input type="hidden"
-               name="csrf_token"
-               value="{{ csrf_token() }}">
+                        <p>
+                            <strong>Description:</strong>
+                            {{ complaint.description }}
+                        </p>
 
-        <button type="submit">Logout</button>
+                        <p>
+                            <strong>Category:</strong>
+                            {{ complaint.category }}
+                        </p>
 
-    </form>
+                        <p>
+                            <strong>Location:</strong>
+                            {{ complaint.location }}
+                        </p>
+
+                        <p>
+                            <strong>Current Status:</strong>
+
+                            {% if complaint.status == "Resolved" %}
+                                <span class="badge bg-success">
+                                    {{ complaint.status }}
+                                </span>
+                            {% elif complaint.status == "In Progress" %}
+                                <span class="badge bg-warning text-dark">
+                                    {{ complaint.status }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-primary">
+                                    {{ complaint.status }}
+                                </span>
+                            {% endif %}
+
+                        </p>
+
+                        <p>
+                            <strong>Submitted On:</strong>
+                            {{ complaint.created_at.strftime('%d-%m-%Y') }}
+                        </p>
+
+                        <hr>
+
+                        <!-- Update Status Section -->
+                        <h5 class="fw-bold brand-title mb-3">
+                            Update Complaint Status
+                        </h5>
+
+                        {% if complaint.status != "Resolved" %}
+
+                            <form method="POST"
+                                  action="{{ url_for('staff.update_status', complaint_id=complaint.id) }}">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <div class="mb-3">
+
+                                    <label for="status-{{ complaint.id }}"
+                                           class="form-label fw-semibold">
+                                        Select New Status
+                                    </label>
+
+                                    <select name="status"
+                                            id="status-{{ complaint.id }}"
+                                            class="form-select"
+                                            required>
+
+                                        <option value="">-- Select Status --</option>
+
+                                        <option value="In Progress">
+                                            In Progress
+                                        </option>
+
+                                        <option value="Resolved">
+                                            Resolved
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label for="note-{{ complaint.id }}"
+                                           class="form-label fw-semibold">
+                                        Progress Note
+                                    </label>
+
+                                    <textarea name="note"
+                                              id="note-{{ complaint.id }}"
+                                              class="form-control"
+                                              rows="3"
+                                              placeholder="Enter progress details..."></textarea>
+
+                                </div>
+
+                                <button type="submit" class="btn btn-brand">
+                                    Update Status
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <div class="alert alert-success mb-0">
+                                This complaint has been resolved.
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <!-- Empty State -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4 text-center">
+
+                    <h5 class="brand-title">
+                        No Assigned Complaints
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        You currently have no assigned complaints.
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="text-center text-muted mt-5">
+
+            <small>
+                NAGORIX | Smart Civic Issue Reporting Platform
+            </small>
+
+        </div>
+
+    </div>
+
+    <!-- Bootstrap JavaScript -->
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
 
 </body>
 </html>

@@ -28,20 +28,44 @@ def home():
 
     return "Invalid user role!", 403
 
+
 @main_bp.route("/complaints/new", methods=["GET", "POST"])
 @login_required
 def submit_complaint():
+
+    # Available complaint categories
+    categories = [
+        "Sanitation and Garbage",
+        "Road Maintenance",
+        "Electricity and Street Lights",
+        "Water Supply",
+        "Drainage and Sewage",
+        "Public Infrastructure",
+        "Other"
+    ]
 
     if request.method == "POST":
 
         title = request.form.get("title", "").strip()
         description = request.form.get("description", "").strip()
         location = request.form.get("location", "").strip()
+        category = request.form.get("category", "").strip()
 
         # Basic validation
-        if not title or not description or not location:
-            flash("Please fill in all required fields.", "error")
-            return redirect(url_for("main.submit_complaint"))
+        if not title or not description or not location or not category:
+            flash("Please fill in all required fields.", "danger")
+            return render_template(
+                "submit_complaint.html",
+                categories=categories
+            )
+
+        # Validate category
+        if category not in categories:
+            flash("Please select a valid complaint category.", "danger")
+            return render_template(
+                "submit_complaint.html",
+                categories=categories
+            )
 
         # Generate a unique tracking code
         tracking_code = "NAG-" + secrets.token_hex(4).upper()
@@ -51,8 +75,10 @@ def submit_complaint():
             title=title,
             description=description,
             location=location,
+            category=category,
             user_id=current_user.id
         )
+
         # Save the complaint first
         db.session.add(complaint)
         db.session.flush()
@@ -77,11 +103,11 @@ def submit_complaint():
         )
 
         return redirect(url_for("main.my_complaints"))
-      
 
-       
-
-    return render_template("submit_complaint.html")
+    return render_template(
+        "submit_complaint.html",
+        categories=categories
+    )
 
 @main_bp.route("/my-complaints")
 @login_required
