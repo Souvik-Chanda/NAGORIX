@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, flash
 
 
-from flask_login import login_user, logout_user
+from flask_login import login_user, logout_user, login_required
 from flask_wtf import FlaskForm
 
 from wtforms import StringField, PasswordField, SubmitField
@@ -128,6 +128,7 @@ def login():
     return render_template("login.html", form=form)
 
 @auth_bp.route("/logout", methods=["POST"])
+@login_required
 def logout():
 
     logout_user()
